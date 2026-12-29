@@ -119,7 +119,6 @@ class MetadataExtractor:
 
     def enrich_metadata(self, document:ProcessedDocument)->Dict:
 
-        
         existing_metadata = document.metadata.copy()
 
         source_metadata = self.extract_source_metadata(document)
@@ -145,4 +144,5 @@ class MetadataExtractor:
             document,
             metadata=merged_metadata
         )
+
         

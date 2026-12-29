@@ -94,31 +94,134 @@ class DocumentValidator:
         elif not re.fullmatch(r"doc_[0-9a-fA-F]{64}",document.document_id):
             errors.append("Invalid Document ID")
 
-
         if not document.source_path!=Path:
             errors.append("Invalid Source Path")
 
-        
 
         if not  document.metadata:
             errors.append("Metadata not fouund")
         elif type(document.metadata) !=Dict:
             errors.append("Invalid Metadata type")
 
-
-
         page_count=document.metadata.get("page_count")
+        table_count=document.metadata.get("table_count")
+        image_count=document.metadata.get("image_count")
+
+        if page_count is not None:
+            if type(page_count) is not int or page_count<=0:
+                warnings.append("Invalid Page Count")
+
+        if image_count is not None:
+            if type(image_count) is not int or image_count<=0:
+                warnings.append("Invalid  Image count")
+
+        if table_count is not None:
+            if type(table_count) is not int or table_count<=0:
+                warnings.append("Invalid  Table count")
+
+        file=document.metadata.get("file_name")
+        file_type=document.metadata.get("file_type")
+        conversion_method=document.metadata.get("conversion_method")
+
+        if  file is not None:
+            if file_type!=str | conversion_method !="str":
+                errors.append("Invalid file type")
+
+        # word and charachter count validation
+        word_count=document.metadata.get("word_count")
+        character_count=document.metadata.get("character_count")
+
+        if word_count is not None:
+            if type(word_count)!=int | word_count<0:
+                errors.append("Invalid word_count")
+
+        if character_count is not None:
+            if type(character_count)!=int | character_count<=0:
+                errors.append("Invalid charachter_count")
+
+
+        if len(character_count) !=len(document.markdown_content):
+            errors.append("Invalid charater count")
+
+        #heading validation 
+        headings=document.metadata.get("headings")
+        heading_count=document.metadata.get("heading_count")
+
+        if heading_count is not None:
+            if type(heading_count) is not int or heading_count<=0:
+                warnings.append("Invalid  Heading count")
+
+        if headings is not None:
+            if type(headings) !=Dict:
+            errors.append("Invalid Headings")
+
+        for index, heading in enumerate(headings):
+
+            if type(heading) !=Dict:
+                warnings.append(f"Invalid heading type.")
+
+            #Title
+            title=heading.get("title") 
+
+            if title in not None:
+                warnings.append(f"Missing heading title at {index}")
+
+            elif isinstance(title,str):
+                warnings.append(f"Invalid title type at {index}")
+
+            elif not title.strip():
+                warnings.append(f"Invalid title type at {index}")
+
+            #position 
+            position = heading.get("position")
+
+            if position is not None:
+                warnings.append(f" Invalid position at {index}")
+
+            elif isinstance(position,int):
+                warnings.append("Invalid position at {index}")
+
+            elif position.strip():
+                warnings.append(f"Invalid position at {index}")
+
+            # level
+            level= heading.get("level")
+
+            if level is not None:
+                warnings.append(f" Invalid level at {index}")
+
+            elif 0<=level<=6:
+                warnings.append(f"Invalid levels at {index}")
+
+            elif isinstance(level,int):
+                warnings.append(f"Invalid level at {index}")
+
+            elif level.strip():
+                warnings.append(f"Invalid v at {index}")
+
+        return{
+            "errors": errors,
+            "warnings": warnings
+            }
+         
+
+    def validate_structured_content(self, document:ProcessedDocument)->Dict:
+
+        errors=[]
+        warnings=[]
+
+        strucutured_content=document.structured_content
+        conversion_method=document.metadata.get("conversion_method")
 
         
 
-        return {
-        "errors": errors,
-        "warnings": warnings
-        }
-         
+        return{
+                "errors": errors,
+                "warnings": warnings
+            }
 
-    def validate_structured_content(self, document):
-        pass
+
+    
 
     def validate_document(self, document):
         pass
