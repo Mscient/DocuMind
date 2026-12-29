@@ -210,10 +210,71 @@ class DocumentValidator:
         errors=[]
         warnings=[]
 
-        strucutured_content=document.structured_content
+        strucutred_content=document.structured_content
         conversion_method=document.metadata.get("conversion_method")
 
         
+        if conversion_method=="native_text":
+            if structured_content  is not None:
+                warnings.append("Unexpected structured content for native text document")
+
+        elif conversion_method=="docling":
+            if structured_content  is not Dict:
+                warnings.append("Unexpected structured content for native docling document")
+
+            #csv/xlss validation 
+        elif conversion_method=="pandas":
+
+            if not isinstance(structured_content,dict):
+                warnings.append("Unexpected structured content for native  json document")
+
+
+            for sheet_name, sheet in structured_content.items():
+                if not sheet_name:
+                    warnings.append("Unexpected structured content sheet at index {index}")
+                    continue
+
+                elif not isinstance(sheet,dict):
+                    warnings.append("Unexpected structured content sheet type.")
+                    continue
+                columns = row.get("columns")
+                key = row.get("key")
+                data = row.get("data")
+                if (
+                  columns is None 
+                    or key is None 
+                    or data is None
+                 ):
+                    warnings.append(f"Unexpected structured content sheet at index")
+                elif(              
+                    not  isinstance(columns,list) 
+                    or not  isinstance(key,list) 
+                    or not  isinstance(data,list) 
+                ):
+                    warnings.append(f"Unexpected structured content sheet ")
+
+                if len(sheet_name)!=len(sheet):
+                    warnings.append(" Invalid Data lenghts")
+
+                if not data:
+                    warnings.append("Empty worksheets")
+
+                for row_index,row in enumerate(sheet["data"]): 
+
+                    if isinstance(row,list):
+                        warnings.append("Unexpected structured row type")
+
+                    elif len(row)!=len(columns):
+                        warnings.append("Unexpected structured content")
+                             
+        elif conversion_method=="native_json":
+            if strucutured_content.get("data"):
+                warnings.append("Unexpected structured content for native  json document")
+
+
+
+        else:
+
 
         return{
                 "errors": errors,
