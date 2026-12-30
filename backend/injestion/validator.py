@@ -25,7 +25,6 @@ class DocumentValidator:
         "warnings": warnings
         }
 
-    
     def validate_text_quality(self, document:ProcessedDocument)->Dict:
 
 
@@ -72,7 +71,6 @@ class DocumentValidator:
             "errors":[],
             "warinings":Warning
         }
-
 
     def validate_metadata(self, document:ProcessedDocument)->Dict:
 
@@ -204,16 +202,14 @@ class DocumentValidator:
             "warnings": warnings
             }
          
-
     def validate_structured_content(self, document:ProcessedDocument)->Dict:
 
         errors=[]
         warnings=[]
 
-        strucutred_content=document.structured_content
+        structured_content=document.structured_content
         conversion_method=document.metadata.get("conversion_method")
 
-        
         if conversion_method=="native_text":
             if structured_content  is not None:
                 warnings.append("Unexpected structured content for native text document")
@@ -266,23 +262,64 @@ class DocumentValidator:
 
                     elif len(row)!=len(columns):
                         warnings.append("Unexpected structured content")
-                             
+
+            #Native JSON VALIDATION 
         elif conversion_method=="native_json":
-            if strucutured_content.get("data"):
-                warnings.append("Unexpected structured content for native  json document")
 
+            if structured_content is None:
+                errors.append("Unexpected strucutred Content")
 
+            elif not isinstance(structured_content,dict):
+                errors.append("Unexpected Structured content")
+            
+            elif "data" not in structured_content:
+                errors.append("Unexpected structured content for native  json document")
 
+            else:
+                data = structured_content["data"]
+
+            allowed_types = (dict, list, str, int, float, bool, type(None))
+
+            if not isinstance(data,allowed_types):
+                warnings.append("")
+
+            #Unknown conversion methods
         else:
-
+            warnings.append(f"Unknown Conversion Method: {conversion_method}")
 
         return{
                 "errors": errors,
                 "warnings": warnings
             }
 
+    def validate_document(self, document:ProcessedDocument)->dict:
 
-    
+        errors=[]
+        Warning=[]
 
-    def validate_document(self, document):
-        pass
+        validators=[
+            self.validate_content,
+            self.validate_text_quality,
+            self.validate_metadata,
+            self.validate_structured_content
+           ]
+
+        for validator in validators:
+
+            result=validator(document)
+
+            errors.extend(result["errors"])
+            Warning.extend(result["warnings"])
+
+        is_valid=not errors
+
+        return {
+            "is_valid":is_valid,
+            "errors":errors,
+            "warnings":Warning
+        }
+
+        
+        
+
+        
