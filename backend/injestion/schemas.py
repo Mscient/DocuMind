@@ -47,3 +47,11 @@ class Chunk(SQLModel,table=False):
     chunk_index:int
     token_count:int
     metadata:dict[str, Any]=Field(default_factory=dict)
+
+
+
+class EmbeddedChunk(SQLModel, table=False):
+    chunk: Chunk
+    embedding: list[float]
+    model: str
+    dimensions: int
